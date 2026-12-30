@@ -35,11 +35,10 @@ class OrderServiceTest {
     }
 
     @Test
-    void applyDiscountWithFullPercentReturnsZero() {
+    void applyDiscountRejectsFullPercent() {
         OrderService service = new OrderService();
         service.create("O-4", new BigDecimal("99.99"));
-        BigDecimal result = service.applyDiscount("O-4", new BigDecimal("100"));
-        assertEquals(BigDecimal.ZERO.setScale(2), result);
+        assertThrows(IllegalArgumentException.class, () -> service.applyDiscount("O-4", new BigDecimal("100")));
     }
 
     @Test
@@ -48,7 +47,16 @@ class OrderServiceTest {
         service.create("O-5", new BigDecimal("10.00"));
         assertThrows(IllegalArgumentException.class, () -> service.applyDiscount("O-5", BigDecimal.ZERO));
         assertThrows(IllegalArgumentException.class, () -> service.applyDiscount("O-5", new BigDecimal("-1")));
+        assertThrows(IllegalArgumentException.class, () -> service.applyDiscount("O-5", new BigDecimal("100")));
         assertThrows(IllegalArgumentException.class, () -> service.applyDiscount("O-5", new BigDecimal("100.01")));
+    }
+
+    @Test
+    void applyDiscountAcceptsJustBelowFullPercent() {
+        OrderService service = new OrderService();
+        service.create("O-8", new BigDecimal("100.00"));
+        BigDecimal result = service.applyDiscount("O-8", new BigDecimal("99.99"));
+        assertEquals(new BigDecimal("0.01"), result);
     }
 
     @Test
