@@ -42,13 +42,13 @@ public class OrderService {
      * 计算订单折扣后的金额。
      *
      * @param orderId 订单 ID
-     * @param percent 折扣百分比，必须大于 0 且小于等于 100
+     * @param percent 折扣百分比，必须大于 0 且小于 100
      * @return 折扣后金额，保留 2 位小数（四舍五入）
      */
     public BigDecimal applyDiscount(String orderId, BigDecimal percent) {
         if (percent == null || percent.compareTo(BigDecimal.ZERO) <= 0
-                || percent.compareTo(new BigDecimal("100")) > 0) {
-            throw new IllegalArgumentException("percent must be in (0, 100]");
+                || percent.compareTo(new BigDecimal("100")) >= 0) {
+            throw new IllegalArgumentException("percent must be in (0, 100)");
         }
         Order order = get(orderId);
         if (order.getStatus() != OrderStatus.CREATED) {
