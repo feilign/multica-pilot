@@ -1,6 +1,7 @@
 package com.example.order;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -35,5 +36,25 @@ public class OrderService {
             throw new IllegalStateException("only CREATED order can be paid");
         }
         order.setStatus(OrderStatus.PAID);
+    }
+
+    /**
+     * 计算订单折扣后的金额。
+     *
+     * @param orderId 订单 ID
+     * @param percent 折扣百分比，必须大于 0 且小于等于 100
+     * @return 折扣后金额，保留 2 位小数（四舍五入）
+     */
+    public BigDecimal applyDiscount(String orderId, BigDecimal percent) {
+        if (percent == null || percent.compareTo(BigDecimal.ZERO) <= 0
+                || percent.compareTo(new BigDecimal("100")) > 0) {
+            throw new IllegalArgumentException("percent must be in (0, 100]");
+        }
+        Order order = get(orderId);
+        if (order.getStatus() != OrderStatus.CREATED) {
+            throw new IllegalStateException("only CREATED order can apply discount");
+        }
+        BigDecimal multiplier = BigDecimal.ONE.subtract(percent.movePointLeft(2));
+        return order.getAmount().multiply(multiplier).setScale(2, RoundingMode.HALF_UP);
     }
 }
