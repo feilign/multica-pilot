@@ -52,12 +52,36 @@ class OrderServiceTest {
     }
 
     @Test
+    void applyDiscountRejectsPercentWithMoreThanTwoDecimalPlaces() {
+        OrderService service = new OrderService();
+        service.create("O-6", new BigDecimal("100.00"));
+        assertThrows(IllegalArgumentException.class, () -> service.applyDiscount("O-6", new BigDecimal("33.333")));
+    }
+
+    @Test
+    void applyDiscountAcceptsPercentWithTwoDecimalPlaces() {
+        OrderService service = new OrderService();
+        service.create("O-6b", new BigDecimal("100.00"));
+        BigDecimal result = service.applyDiscount("O-6b", new BigDecimal("33.33"));
+        assertEquals(new BigDecimal("66.67"), result);
+    }
+
+    @Test
+    void applyDiscountAcceptsPercentWithOneDecimalPlace() {
+        OrderService service = new OrderService();
+        service.create("O-6c", new BigDecimal("100.00"));
+        BigDecimal result = service.applyDiscount("O-6c", new BigDecimal("33.3"));
+        assertEquals(new BigDecimal("66.70"), result);
+    }
+
+    @Test
     void applyDiscountRejectsNonCreatedOrder() {
         OrderService service = new OrderService();
-        service.create("O-6", new BigDecimal("10.00"));
-        service.pay("O-6");
-        assertThrows(IllegalStateException.class, () -> service.applyDiscount("O-6", new BigDecimal("10")));
+        service.create("O-7", new BigDecimal("10.00"));
+        service.pay("O-7");
+        assertThrows(IllegalStateException.class, () -> service.applyDiscount("O-7", new BigDecimal("10")));
     }
+
 
     @Test
     void applyDiscountRejectsMissingOrder() {
